@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OpenWrt Presence",
+        "description": "Reads (read-only, over SSH) which devices are associated with the OpenWrt router and access points. Add people with MAC addresses afterwards from this integration's page.",
+        "data": {
+          "hosts": "Router and access points (IP addresses; the first is the router used for the ARP table)",
+          "username": "SSH user",
+          "key_file": "Path to the private key",
+          "known_hosts": "Path to known_hosts",
+          "scan_interval": "Scan interval (seconds)",
+          "consider_away": "Away after (minutes without sighting)"
+        }
+      }
+    },
+    "error": {
+      "no_hosts": "Enter at least one host.",
+      "file_not_found": "File not found inside the Home Assistant container.",
+      "host_key": "Host key missing from or not matching known_hosts.",
+      "auth": "SSH key rejected.",
+      "cannot_connect": "Cannot connect to the first host."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Wifi presence configuration is allowed."
+    }
+  },
+  "config_subentries": {
+    "tracker": {
+      "initiate_flow": {
+        "user": "Add person",
+        "reconfigure": "Edit person"
+      },
+      "entry_type": "Person",
+      "step": {
+        "user": {
+          "title": "Add person",
+          "description": "Pick a person and enter one or more MAC addresses (separated by comma, space or newline).",
+          "data": {
+            "person": "Person",
+            "macs": "MAC addresses"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit person",
+          "description": "Change the person or the MAC addresses.",
+          "data": {
+            "person": "Person",
+            "macs": "MAC addresses"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Invalid MAC address. Use e.g. 92:5e:f6:a3:db:00.",
+        "no_macs": "Enter at least one MAC address.",
+        "already_configured": "This person already has a tracker."
+      },
+      "abort": {
+        "reconfigure_successful": "Updated."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wifi presence",
+        "data": {
+          "hosts": "Router and access points",
+          "username": "SSH user",
+          "key_file": "Path to the private key",
+          "known_hosts": "Path to known_hosts",
+          "scan_interval": "Scan interval (seconds)",
+          "consider_away": "Away after (minutes without sighting)"
+        }
+      }
+    },
+    "error": {
+      "no_hosts": "Enter at least one host.",
+      "file_not_found": "File not found inside the Home Assistant container.",
+      "host_key": "Host key missing from or not matching known_hosts.",
+      "auth": "SSH key rejected.",
+      "cannot_connect": "Cannot connect to the first host."
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wifi-aanwezigheid",
+        "description": "Leest via SSH (alleen-lezen) welke apparaten aan de OpenWrt-router en access points hangen. Personen met MAC-adres voeg je na het instellen toe via het tabblad van deze integratie.",
+        "data": {
+          "hosts": "Router en access points (IP-adressen; de eerste is de router voor de ARP-tabel)",
+          "username": "SSH-gebruiker",
+          "key_file": "Pad naar de private sleutel",
+          "known_hosts": "Pad naar known_hosts",
+          "scan_interval": "Scaninterval (seconden)",
+          "consider_away": "Afwezig na (minuten zonder waarneming)"
+        }
+      }
+    },
+    "error": {
+      "no_hosts": "Geef minstens één host op.",
+      "file_not_found": "Bestand niet gevonden in de Home Assistant-container.",
+      "host_key": "Host key staat niet in known_hosts of komt niet overeen.",
+      "auth": "SSH-sleutel geweigerd.",
+      "cannot_connect": "Kan niet verbinden met de eerste host."
+    },
+    "abort": {
+      "single_instance_allowed": "Er kan maar één Wifi-aanwezigheid-configuratie bestaan."
+    }
+  },
+  "config_subentries": {
+    "tracker": {
+      "initiate_flow": {
+        "user": "Persoon toevoegen",
+        "reconfigure": "Persoon wijzigen"
+      },
+      "entry_type": "Persoon",
+      "step": {
+        "user": {
+          "title": "Persoon toevoegen",
+          "description": "Kies een persoon en geef één of meer MAC-adressen op (gescheiden door komma, spatie of nieuwe regel).",
+          "data": {
+            "person": "Persoon",
+            "macs": "MAC-adressen"
+          }
+        },
+        "reconfigure": {
+          "title": "Persoon wijzigen",
+          "description": "Pas de persoon of de MAC-adressen aan.",
+          "data": {
+            "person": "Persoon",
+            "macs": "MAC-adressen"
+          }
+        }
+      },
+      "error": {
+        "invalid_mac": "Ongeldig MAC-adres. Gebruik bijvoorbeeld 92:5e:f6:a3:db:00.",
+        "no_macs": "Geef minstens één MAC-adres op.",
+        "already_configured": "Deze persoon heeft al een tracker."
+      },
+      "abort": {
+        "reconfigure_successful": "Gewijzigd."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wifi-aanwezigheid",
+        "data": {
+          "hosts": "Router en access points",
+          "username": "SSH-gebruiker",
+          "key_file": "Pad naar de private sleutel",
+          "known_hosts": "Pad naar known_hosts",
+          "scan_interval": "Scaninterval (seconden)",
+          "consider_away": "Afwezig na (minuten zonder waarneming)"
+        }
+      }
+    },
+    "error": {
+      "no_hosts": "Geef minstens één host op.",
+      "file_not_found": "Bestand niet gevonden in de Home Assistant-container.",
+      "host_key": "Host key staat niet in known_hosts of komt niet overeen.",
+      "auth": "SSH-sleutel geweigerd.",
+      "cannot_connect": "Kan niet verbinden met de eerste host."
+    }
+  }
+}
