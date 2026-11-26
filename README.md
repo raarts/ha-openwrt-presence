@@ -1,47 +1,81 @@
-# OpenWrt Presence (Wifi-aanwezigheid)
+# OpenWrt Presence
 
-Home Assistant-integratie die aanwezigheid van personen bepaalt aan de hand van de wifi-koppelingen
-op OpenWrt-routers en access points. Alleen-lezen via SSH.
+Home Assistant integration that determines whether people are home from the Wi-Fi associations on
+OpenWrt routers and access points. Read-only, over SSH.
 
-- Detectie: `ubus call hostapd.* get_clients` op alle opgegeven hosts (iwinfo als terugval) plus een
-  ARP-vangnet (`ip neigh`, REACHABLE/DELAY/PROBE op `br-lan*`) op de eerste host (de router).
-- Per persoon één `device_tracker` (ScannerEntity, bron `router`) met één of meer MAC-adressen.
-  Entity-id: `device_tracker.<persoon>_wifi`.
-- Er ontstaan **geen** entiteiten voor onbekende clients.
-- `consider_away`: pas `not_home` na N minuten zonder waarneming.
-- Diagnostics zonder sleutels; MAC-adressen geredacteerd. Nederlands en Engels.
+- Detection: `ubus call hostapd.* get_clients` on every configured host (iwinfo as fallback), plus an
+  ARP safety net (`ip neigh`, REACHABLE/DELAY/PROBE on `br-lan*`) on the first host (the router).
+- One `device_tracker` per person (ScannerEntity, source `router`) with one or more MAC addresses.
+  Entity id: `device_tracker.<person>_wifi`.
+- **No** entities are created for unknown clients.
+- `consider_away`: only goes `not_home` after N minutes without a sighting.
+- Diagnostics without keys; MAC addresses redacted. English and Dutch UI.
 
-## Installatie via HACS
+## Installation
 
-1. HACS → ⋮ → **Aangepaste repositories** → URL `https://github.com/raarts/ha-openwrt-presence`,
-   categorie **Integratie** → Toevoegen.
-2. Zoek "OpenWrt Presence", download, herstart Home Assistant.
+Home Assistant 2026.11 and newer ship the former HACS as the built-in **Marketplace** integration
+(HACS can no longer be installed there). Older versions still use HACS. Verified against the
+documentation on 2026-11-26 (see Sources). The exact labels of the Marketplace UI are as documented
+there; your UI language may show translated labels (the Dutch labels are not documented, so they
+are not listed here).
 
-Handmatig: kopieer `custom_components/openwrt_presence/` naar `<config>/custom_components/`.
+### Home Assistant 2026.11 or newer: Marketplace
 
-## SSH-sleutel
+1. Go to **Settings** > **Marketplace**.
+2. In the upper-right corner, select **Add from link**.
+3. Under **GitHub link**, enter `https://github.com/raarts/ha-openwrt-presence` (or
+   `raarts/ha-openwrt-presence`) and select **Add**. If asked, select the type **Integration**
+   under **Type** and select **Add** again.
+4. Marketplace requires a connected GitHub account for custom repositories; follow the **Continue**
+   prompt (code + GitHub link) if it asks.
+5. Install "OpenWrt Presence" from the repository page, then restart Home Assistant.
 
-De integratie logt in met een ed25519-sleutel; de host key wordt streng gecontroleerd tegen een `known_hosts`.
-Zet beide in de config-map van Home Assistant (zichtbaar als `/config` in de container), mode `600`:
+This repository ships a `hacs.json`; without one, a custom repository stays installed but cannot be
+updated through the Marketplace.
+
+### Home Assistant 2026.10 or older: HACS
+
+1. HACS > three dots (top right) > **Custom repositories**.
+2. Add the URL `https://github.com/raarts/ha-openwrt-presence`, select type **Integration**, click **ADD**.
+3. Download "OpenWrt Presence" and restart Home Assistant.
+
+### Manual
+
+Copy `custom_components/openwrt_presence/` to `<config>/custom_components/` and restart.
+
+### Sources (consulted 2026-11-26)
+
+- https://www.home-assistant.io/integrations/marketplace/ (custom repositories, "Coming from HACS")
+- https://www.home-assistant.io/blog/2026/11/04/release-202611/ (HACS becomes the Marketplace)
+- https://hacs.xyz/docs/marketplace/ (HACS is built into Home Assistant as the Marketplace from 2026.11)
+- https://hacs.xyz/docs/faq/custom_repositories/ (custom repositories in HACS 2026.10 and older)
+
+Not verifiable from these sources: Dutch UI labels, and whether the list of added links is shown as
+"Added from links" or "Custom repositories" (the two documents differ).
+
+## SSH key
+
+The integration logs in with an ed25519 key and strictly checks the host key against a `known_hosts`
+file. Put both in the Home Assistant config directory (`/config` in the container), mode `600`:
 
 - `/config/openwrt_presence_ed25519`
 - `/config/openwrt_presence_known_hosts`
 
-Voeg de publieke sleutel toe aan de router/AP's (`/etc/dropbear/authorized_keys`). Commit nooit sleutels.
+Add the public key to the router/APs (`/etc/dropbear/authorized_keys`). Never commit keys.
 
-## Instellen
+## Setup
 
-Instellingen → Apparaten & services → Integratie toevoegen → **OpenWrt Presence**.
-Standaard: hosts `192.168.8.1`, `.2`, `.3`, gebruiker `root`, scan 60 s, afwezig na 5 min.
+Settings > Devices & services > Add integration > **OpenWrt Presence**.
+Defaults: hosts `192.168.8.1`, `.2`, `.3`, user `root`, scan 60 s, away after 5 min.
 
-**Persoon + MAC toevoegen:** Instellingen → Apparaten & services → OpenWrt Presence →
-**Tracker toevoegen** (bij het tabblad Diensten/"+"-knop) → kies de persoon en vul één of meer MAC-adressen in
-(komma's, spaties of regels). Wijzigen/verwijderen via de ⋮ van de tracker.
+**Add a person + MAC:** Settings > Devices & services > OpenWrt Presence > **Add tracker**
+(subentry) > pick the person and enter one or more MAC addresses (commas, spaces or new lines).
+Edit or remove via the tracker's menu.
 
-De tracker wordt automatisch aan de persoon gekoppeld; lukt dat niet, doe het dan onder
-Instellingen → Personen → persoon → Volg apparaten.
+The tracker is linked to the person automatically; if that fails, do it under
+Settings > People > person > Track devices.
 
-## Ontwikkelen
+## Development
 
 ```bash
 pip install pytest

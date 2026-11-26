@@ -51,11 +51,15 @@ class ScanResult:
 
 async def _ssh_run(host: str, command: str, username: str, key_file: str, known_hosts: str) -> str:
     """Run one read-only command; strict host key checking against known_hosts."""
+    # Read key material in the executor: asyncssh would otherwise open files in the event loop.
+    loop = asyncio.get_running_loop()
+    key = await loop.run_in_executor(None, asyncssh.read_private_key, key_file)
+    known = await loop.run_in_executor(None, asyncssh.read_known_hosts, known_hosts)
     async with asyncssh.connect(
         host,
         username=username,
-        client_keys=[key_file],
-        known_hosts=known_hosts,
+        client_keys=[key],
+        known_hosts=known,
         config=None,
         agent_path=None,
         connect_timeout=SSH_TIMEOUT,

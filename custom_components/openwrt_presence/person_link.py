@@ -35,7 +35,7 @@ async def async_link_person(hass: HomeAssistant, person_entity_id: str, tracker_
         return True
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning(
-            "Kon %s niet automatisch aan %s koppelen (%s); doe dit onder Instellingen > Personen",
+            "Could not link %s to %s automatically (%s); do it under Settings > People",
             tracker_entity_id, person_entity_id, err,
         )
         return False

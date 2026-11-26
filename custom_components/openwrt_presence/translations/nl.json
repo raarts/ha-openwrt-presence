@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Wifi-aanwezigheid",
+        "title": "OpenWrt Presence",
         "description": "Leest via SSH (alleen-lezen) welke apparaten aan de OpenWrt-router en access points hangen. Personen met MAC-adres voeg je na het instellen toe via het tabblad van deze integratie.",
         "data": {
           "hosts": "Router en access points (IP-adressen; de eerste is de router voor de ARP-tabel)",
@@ -22,7 +22,7 @@
       "cannot_connect": "Kan niet verbinden met de eerste host."
     },
     "abort": {
-      "single_instance_allowed": "Er kan maar één Wifi-aanwezigheid-configuratie bestaan."
+      "single_instance_allowed": "Er kan maar één OpenWrt Presence-configuratie bestaan."
     }
   },
   "config_subentries": {
@@ -63,7 +63,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Wifi-aanwezigheid",
+        "title": "OpenWrt Presence",
         "data": {
           "hosts": "Router en access points",
           "username": "SSH-gebruiker",

@@ -34,8 +34,8 @@ async def async_setup_entry(
 class OpenwrtPresenceTracker(CoordinatorEntity[OpenwrtPresenceCoordinator], ScannerEntity):
     """Home/not_home for one person, from one or more MAC addresses."""
 
-    _attr_has_entity_name = True
-    _attr_name = "Wifi"  # entity_id: device_tracker.<persoon>_wifi (no clash with other trackers)
+    _attr_has_entity_name = False
+    _attr_entity_registry_enabled_default = True  # ScannerEntity defaults to disabled
     _attr_source_type = SourceType.ROUTER
 
     def __init__(self, coordinator: OpenwrtPresenceCoordinator, subentry: ConfigSubentry) -> None:
@@ -43,14 +43,20 @@ class OpenwrtPresenceTracker(CoordinatorEntity[OpenwrtPresenceCoordinator], Scan
         self._subentry_id = subentry.subentry_id
         self._person: str | None = subentry.data.get(CONF_PERSON)
         self._macs: list[str] = list(subentry.data.get(CONF_MACS, []))
-        self._attr_unique_id = f"{coordinator.config_entry.entry_id}_{subentry.subentry_id}"
+        self._unique_id = f"{coordinator.config_entry.entry_id}_{subentry.subentry_id}"
+        # entity_id: device_tracker.<person>_wifi (cannot clash with other trackers)
+        self._attr_name = f"{subentry.title} Wifi"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, self._attr_unique_id)},
+            identifiers={(DOMAIN, self._unique_id)},
             name=subentry.title,
             manufacturer="OpenWrt",
             model="OpenWrt Presence",
-            entry_type=None,
         )
+
+    @property
+    def unique_id(self) -> str:
+        """ScannerEntity derives unique_id from the MAC; we track several, so use the subentry."""
+        return self._unique_id
 
     async def async_added_to_hass(self) -> None:
         """Entity id is known now: add it to the person's device_trackers (best effort)."""
