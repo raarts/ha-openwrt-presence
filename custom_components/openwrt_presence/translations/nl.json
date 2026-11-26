@@ -3,26 +3,37 @@
     "step": {
       "user": {
         "title": "OpenWrt Presence",
-        "description": "Leest via SSH (alleen-lezen) welke apparaten aan de OpenWrt-router en access points hangen. Personen met MAC-adres voeg je na het instellen toe via het tabblad van deze integratie.",
+        "description": "Leest (alleen lezen, via SSH) welke apparaten met de OpenWrt-router en access points verbonden zijn. Standaard wordt in de volgende stap een nieuwe ed25519-sleutel voor je aangemaakt. Voeg daarna personen met MAC-adressen toe vanaf de pagina van deze integratie.",
         "data": {
           "hosts": "Router en access points (IP-adressen; de eerste is de router voor de ARP-tabel)",
           "username": "SSH-gebruiker",
-          "key_file": "Pad naar de private sleutel",
-          "known_hosts": "Pad naar known_hosts",
           "scan_interval": "Scaninterval (seconden)",
-          "consider_away": "Afwezig na (minuten zonder waarneming)"
+          "consider_away": "Afwezig na (minuten zonder waarneming)",
+          "use_existing_key": "Geavanceerd: gebruik een bestaande private sleutel in plaats van er een te genereren"
         }
+      },
+      "existing_key": {
+        "title": "Bestaande SSH-sleutel",
+        "description": "Paden binnen de Home Assistant-container. De sleutel moet al op de router en elke access point toegestaan zijn.",
+        "data": {
+          "key_file": "Pad naar de private sleutel",
+          "known_hosts": "Pad naar known_hosts"
+        }
+      },
+      "generated_key": {
+        "title": "Voeg de publieke sleutel toe aan OpenWrt",
+        "description": "Er is een nieuw ed25519-sleutelpaar aangemaakt. De private sleutel blijft in de .storage-map van Home Assistant (modus 600) en wordt nooit getoond. Kopieer deze **publieke sleutel** en voeg hem toe op de router **en elke access point** (LuCI: System > Administration > SSH-Keys, of voeg hem toe aan /etc/dropbear/authorized_keys):\n\n```\n{public_key}\n```\n\nKies daarna Verzenden. Bij verzenden worden de huidige SSH-hostsleutels van de hosts vastgezet (trust on first use) en volgt een inlogtest (alleen lezen)."
       }
     },
     "error": {
       "no_hosts": "Geef minstens één host op.",
       "file_not_found": "Bestand niet gevonden in de Home Assistant-container.",
       "host_key": "Host key staat niet in known_hosts of komt niet overeen.",
-      "auth": "SSH-sleutel geweigerd.",
+      "auth": "SSH-sleutel geweigerd. Is de publieke sleutel op deze host toegevoegd?",
       "cannot_connect": "Kan niet verbinden met de eerste host."
     },
     "abort": {
-      "single_instance_allowed": "Er kan maar één OpenWrt Presence-configuratie bestaan."
+      "single_instance_allowed": "Er is maar één OpenWrt Presence-configuratie toegestaan."
     }
   },
   "config_subentries": {
@@ -67,18 +78,19 @@
         "data": {
           "hosts": "Router en access points",
           "username": "SSH-gebruiker",
-          "key_file": "Pad naar de private sleutel",
-          "known_hosts": "Pad naar known_hosts",
           "scan_interval": "Scaninterval (seconden)",
-          "consider_away": "Afwezig na (minuten zonder waarneming)"
-        }
+          "consider_away": "Afwezig na (minuten zonder waarneming)",
+          "key_file": "Pad naar de private sleutel",
+          "known_hosts": "Pad naar known_hosts"
+        },
+        "description": "Publieke sleutel voor de SSH-login (op de router en elke access point toevoegen; ook later hier zichtbaar):\n\n```\n{public_key}\n```"
       }
     },
     "error": {
       "no_hosts": "Geef minstens één host op.",
       "file_not_found": "Bestand niet gevonden in de Home Assistant-container.",
       "host_key": "Host key staat niet in known_hosts of komt niet overeen.",
-      "auth": "SSH-sleutel geweigerd.",
+      "auth": "SSH-sleutel geweigerd. Is de publieke sleutel op deze host toegevoegd?",
       "cannot_connect": "Kan niet verbinden met de eerste host."
     }
   }

@@ -9,10 +9,15 @@ CONF_KEY_FILE = "key_file"
 CONF_KNOWN_HOSTS = "known_hosts"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_CONSIDER_AWAY = "consider_away"
+CONF_KEY_MODE = "key_mode"
+CONF_USE_EXISTING_KEY = "use_existing_key"
 CONF_PERSON = "person"
 CONF_MACS = "macs"
 
 SUBENTRY_TRACKER = "tracker"
+
+KEY_MODE_GENERATED = "generated"
+KEY_MODE_EXISTING = "existing"
 
 DEFAULT_HOSTS = ["192.168.8.1", "192.168.8.2", "192.168.8.3"]
 DEFAULT_USERNAME = "root"

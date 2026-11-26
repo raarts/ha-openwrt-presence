@@ -3,26 +3,37 @@
     "step": {
       "user": {
         "title": "OpenWrt Presence",
-        "description": "Reads (read-only, over SSH) which devices are associated with the OpenWrt router and access points. Add people with MAC addresses afterwards from this integration's page.",
+        "description": "Reads (read-only, over SSH) which devices are associated with the OpenWrt router and access points. By default a new ed25519 key is generated for you in the next step. Add people with MAC addresses afterwards from this integration's page.",
         "data": {
           "hosts": "Router and access points (IP addresses; the first is the router used for the ARP table)",
           "username": "SSH user",
-          "key_file": "Path to the private key",
-          "known_hosts": "Path to known_hosts",
           "scan_interval": "Scan interval (seconds)",
-          "consider_away": "Away after (minutes without sighting)"
+          "consider_away": "Away after (minutes without sighting)",
+          "use_existing_key": "Advanced: use an existing private key instead of generating one"
         }
+      },
+      "existing_key": {
+        "title": "Existing SSH key",
+        "description": "Paths inside the Home Assistant container. The key must already be authorised on the router and every access point.",
+        "data": {
+          "key_file": "Path to the private key",
+          "known_hosts": "Path to known_hosts"
+        }
+      },
+      "generated_key": {
+        "title": "Add the public key to OpenWrt",
+        "description": "A new ed25519 key pair was generated. The private key stays in Home Assistant's .storage folder (mode 600) and is never shown. Copy this **public key** and add it to the router **and every access point** (LuCI: System > Administration > SSH-Keys, or append it to /etc/dropbear/authorized_keys):\n\n```\n{public_key}\n```\n\nThen select Submit. On submit the current SSH host keys of the hosts are pinned (trust on first use) and a read-only test login is made."
       }
     },
     "error": {
       "no_hosts": "Enter at least one host.",
       "file_not_found": "File not found inside the Home Assistant container.",
       "host_key": "Host key missing from or not matching known_hosts.",
-      "auth": "SSH key rejected.",
+      "auth": "SSH key rejected. Has the public key been added to this host?",
       "cannot_connect": "Cannot connect to the first host."
     },
     "abort": {
-      "single_instance_allowed": "Only one Wifi presence configuration is allowed."
+      "single_instance_allowed": "Only one OpenWrt Presence configuration is allowed."
     }
   },
   "config_subentries": {
@@ -63,22 +74,23 @@
   "options": {
     "step": {
       "init": {
-        "title": "Wifi presence",
+        "title": "OpenWrt Presence",
         "data": {
           "hosts": "Router and access points",
           "username": "SSH user",
-          "key_file": "Path to the private key",
-          "known_hosts": "Path to known_hosts",
           "scan_interval": "Scan interval (seconds)",
-          "consider_away": "Away after (minutes without sighting)"
-        }
+          "consider_away": "Away after (minutes without sighting)",
+          "key_file": "Path to the private key",
+          "known_hosts": "Path to known_hosts"
+        },
+        "description": "Public key used for the SSH login (add it to the router and every access point; it is also visible in the integration's settings later):\n\n```\n{public_key}\n```"
       }
     },
     "error": {
       "no_hosts": "Enter at least one host.",
       "file_not_found": "File not found inside the Home Assistant container.",
       "host_key": "Host key missing from or not matching known_hosts.",
-      "auth": "SSH key rejected.",
+      "auth": "SSH key rejected. Has the public key been added to this host?",
       "cannot_connect": "Cannot connect to the first host."
     }
   }

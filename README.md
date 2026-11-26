@@ -55,25 +55,65 @@ Not verifiable from these sources: Dutch UI labels, and whether the list of adde
 
 ## SSH key
 
-The integration logs in with an ed25519 key and strictly checks the host key against a `known_hosts`
-file. Put both in the Home Assistant config directory (`/config` in the container), mode `600`:
+The integration logs in over SSH with an ed25519 key and strictly checks the host keys against a
+`known_hosts` file.
 
-- `/config/openwrt_presence_ed25519`
-- `/config/openwrt_presence_known_hosts`
+### Default: the integration generates the key for you
 
-Add the public key to the router/APs (`/etc/dropbear/authorized_keys`). Never commit keys.
+1. Settings > Devices & services > Add integration > **OpenWrt Presence**, fill in hosts and timings
+   and leave **Advanced: use an existing private key** off.
+2. The next step generates an ed25519 key pair and shows the **public key** in a code block. Copy
+   it. The private key is stored in `<config>/.storage/openwrt_presence_ed25519` (mode `600`); it is
+   never shown, logged, or included in diagnostics.
+3. Add the public key to the router **and every access point** (see below), then select **Submit**.
+   On submit the integration pins the SSH host keys the hosts present at that moment (trust on first
+   use, stored in `<config>/.storage/openwrt_presence_known_hosts`) and runs a read-only test login.
+   If the test fails with "SSH key rejected", the key is not yet on that host; add it and submit again.
+4. The same public key is shown later in the integration's **Configure** (options) dialog.
 
-## Setup
+Removing the integration deletes the generated key and known_hosts files.
 
-Settings > Devices & services > Add integration > **OpenWrt Presence**.
-Defaults: hosts `192.168.8.1`, `.2`, `.3`, user `root`, scan 60 s, away after 5 min.
+### Advanced: use an existing key
 
-**Add a person + MAC:** Settings > Devices & services > OpenWrt Presence > **Add tracker**
-(subentry) > pick the person and enter one or more MAC addresses (commas, spaces or new lines).
-Edit or remove via the tracker's menu.
+Switch on **Advanced: use an existing private key** and give the paths (inside the Home Assistant
+container) of the private key and a `known_hosts` file, for example
+`/config/openwrt_presence_ed25519` and `/config/openwrt_presence_known_hosts`, mode `600`. The key
+must already be authorised on the router and all APs. Such files are never deleted by the integration.
 
-The tracker is linked to the person automatically; if that fails, do it under
-Settings > People > person > Track devices.
+### Adding the public key on OpenWrt (router and every AP)
+
+Do this on **each** host listed in the integration.
+
+**LuCI:** go to **System** > **Administration**, open the **SSH-Keys** tab, paste the public key
+line into the field ("Paste or drag SSH key file…") and click **Add key**.
+The page has no separate save button: LuCI writes the keys to `/etc/dropbear/authorized_keys` with
+mode `0600` right away (verified in the LuCI source, see below).
+
+**Shell alternative** (on the OpenWrt device, as root):
+
+```sh
+echo 'ssh-ed25519 AAAA... homeassistant-openwrt-presence' >> /etc/dropbear/authorized_keys
+chmod 600 /etc/dropbear/authorized_keys
+```
+
+Notes:
+
+- OpenWrt's default SSH server is **dropbear**, which reads `/etc/dropbear/authorized_keys` for `root`
+  (not `~/.ssh/authorized_keys`). If you replaced dropbear with OpenSSH (`openssh-server`), use
+  `~/.ssh/authorized_keys` of the login user instead.
+- The file must contain one key per line and must not be writable by others (mode `600`); dropbear
+  ignores keys otherwise.
+- The integration only runs read-only commands (`ubus call hostapd.* get_clients`, `iwinfo`,
+  `ip neigh`).
+
+Sources (consulted 2026-11-26): the LuCI source of the official OpenWrt LuCI repository, which
+defines the menu and the tab: `modules/luci-mod-system/root/usr/share/luci/menu.d/luci-mod-system.json`
+(**System** > **Administration** > **SSH-Keys**) and
+`modules/luci-mod-system/htdocs/luci-static/resources/view/system/sshkeys.js` (the **Add key**
+button, `/etc/dropbear/authorized_keys`, mode `0600`), both at https://github.com/openwrt/luci.
+The OpenWrt wiki page https://openwrt.org/docs/guide-user/security/dropbear.public-key.auth could not
+be read automatically (bot protection), so the dropbear/OpenSSH notes above are general knowledge
+and not quoted from that page.
 
 ## Development
 
